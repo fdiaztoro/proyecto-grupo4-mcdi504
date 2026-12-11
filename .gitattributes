@@ -1,0 +1,8 @@
+*.ipynb filter=nbstripout
+*.zpln filter=nbstripout
+*.ipynb diff=ipynb
+*.ipynb text eol=lf
+
+# La entrega de Canvas conserva las salidas del notebook ejecutado.
+# Agregar aquí cada notebook de entrega a medida que se cree.
+notebooks/F1_Definicion.ipynb -filter
