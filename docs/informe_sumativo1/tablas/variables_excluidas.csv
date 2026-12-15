@@ -1,0 +1,9 @@
+variable,origen,spearman_con_HTA
+h5,Módulo de hipertensión del cuestionario,-0.72
+m2p11a_PAS,Presión sistólica medida,0.69
+m2p1,Pregunta previa a la toma de presión,-0.68
+h4,Módulo de hipertensión del cuestionario,-0.67
+h2,Módulo de hipertensión del cuestionario,-0.57
+RCV_CHILENO_RECODIFICADO,Indicador derivado (riesgo cardiovascular),0.47
+SINDROME_METABOLICO,Indicador derivado,0.41
+m2p11a_PAD,Presión diastólica medida,0.41

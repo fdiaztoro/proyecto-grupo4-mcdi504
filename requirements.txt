@@ -10,7 +10,7 @@ openpyxl==3.1.5
 matplotlib==3.11.1
 seaborn==0.13.2
 
-# Analisis y modelado (Fase 4 en adelante)
+# Analisis, preparacion de variables y modelado
 scikit-learn==1.9.0
 scipy==1.18.1
 
