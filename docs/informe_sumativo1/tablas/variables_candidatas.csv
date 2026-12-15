@@ -1,0 +1,12 @@
+variable,tipo,valores_distintos,pct_faltante
+Edad,numérica,83,0.0
+IMC,numérica,5332,12.0
+Glucosa,numérica,238,17.9
+Colesterol_Total,numérica,234,40.4
+Trigliceridos,numérica,401,40.4
+Creatinina_en_Sangre,numérica,169,15.3
+Sexo,categórica,2,0.0
+Zona,categórica,2,0.0
+NEDU1_MINSAL_1,categórica,3,0.9
+GPAQ,categórica,3,3.5
+Sospecha_Depresion,categórica,2,7.2

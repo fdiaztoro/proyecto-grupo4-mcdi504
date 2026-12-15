@@ -20,15 +20,17 @@ Proyecto ABP del curso MCDI504 Machine Learning I (Magíster en Ciencia de Datos
 - `notebooks/`: notebooks de Jupyter (un archivo por sumativa).
 - `data/raw/`: datasets de trabajo. No se suben a GitHub (ver `.gitignore`).
 - `docs/`: apuntes, rúbricas y borradores de informes.
-  - `docs/informe_sumativoX/`: informe PDF de cada sumativa y sus archivos de edición. El PDF final revisado se deja en la misma carpeta, con el nombre definitivo del entregable (p. ej. `MCDI504_S1_1_GRUPO4.pdf`).
+  - `docs/informe_sumativoX/`: informe PDF de cada sumativa y sus archivos de edición. En la Sumativa 1, el notebook genera las carpetas `figuras/` y `tablas/` que usa el informe. El PDF final revisado se deja en la misma carpeta, con el nombre definitivo del entregable (p. ej. `MCDI504_S1_1_GRUPO4.pdf`).
 
 ## Dataset
-El grupo trabaja con la Encuesta Nacional de Salud (ENS) 2016-2017 del Ministerio de Salud de Chile, archivo `ENS_2016_2017_Mortalidad_hasta_2023.csv` (6.233 registros y 1.175 columnas). La variable de interés para la clasificación es `HTA` (hipertensión arterial).
+El grupo trabaja con la Encuesta Nacional de Salud (ENS) 2016-2017 del Ministerio de Salud de Chile, archivo `ens2016.xlsx` (6.233 registros y 1.173 columnas). La variable objetivo de la clasificación es `HTA` (sospecha de hipertensión arterial).
 
 Como `data/raw/` no se sube a GitHub, cada integrante debe copiar el archivo en esa carpeta. Para verificar que todos usan la misma versión:
 
-- Tamaño: 13.213.641 bytes
-- SHA-256: `6dfe3d74db9af2c283cefaccf42749a412c1139a57de0230ea8402fb5508f236`
+- Tamaño: 13.937.350 bytes
+- SHA-256: `de8ddaa33440717bba0e5a180f70da45127a9d03156f3283da47d49c73c854d7`
+
+Al inicio del proyecto se usó `ENS_2016_2017_Mortalidad_hasta_2023.csv`, con la misma cantidad de registros y 1.175 columnas. Si se vuelve a ese archivo, hay que actualizar la celda de carga del notebook (sección 4.2).
 
 ## Reglas de entrega
 - Nombre del informe: `MCDI504_S1_1_GRUPO4.pdf` (sin tildes, ñ ni símbolos, máximo 20 caracteres). Notebook: `F1_Definicion.ipynb`.
@@ -60,7 +62,7 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 
 # 4. Copiar el dataset (data/raw/ no se versiona)
-cp /ruta/a/ENS_2016_2017_Mortalidad_hasta_2023.csv data/raw/
+cp /ruta/a/ens2016.xlsx data/raw/
 
 # 5. Activar la higiene automática de notebooks en el repositorio local
 # nbstripout borra las salidas (outputs) de las celdas antes de cada commit.
@@ -95,7 +97,7 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 
 # 4. Copiar el dataset (data/raw/ no se versiona)
-Copy-Item "C:\ruta\a\ENS_2016_2017_Mortalidad_hasta_2023.csv" data\raw\
+Copy-Item "C:\ruta\a\ens2016.xlsx" data\raw\
 
 # 6. Registrar el kernel del proyecto en Jupyter
 python -m ipykernel install --user --name grupo4_mcdi504 --display-name "Python (grupo4-mcdi504)"
