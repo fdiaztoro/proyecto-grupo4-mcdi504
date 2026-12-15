@@ -20,7 +20,15 @@ Proyecto ABP del curso MCDI504 Machine Learning I (Magíster en Ciencia de Datos
 - `notebooks/`: notebooks de Jupyter (un archivo por sumativa).
 - `data/raw/`: datasets de trabajo. No se suben a GitHub (ver `.gitignore`).
 - `docs/`: apuntes, rúbricas y borradores de informes.
-  - `docs/informe_sumativoX/`: informe PDF de cada sumativa y sus archivos de edición. En la Sumativa 1, el notebook genera las carpetas `figuras/` y `tablas/` que usa el informe. El entregable oficial es el DOCX/PDF; `informe.tex` se conserva como versión en LaTeX de apoyo. El PDF final revisado se deja en la misma carpeta, con el nombre definitivo del entregable (p. ej. `MCDI504_S1_1_GRUPO4.pdf`).
+  - `docs/informe_sumativoX/`: informe PDF de cada sumativa y sus archivos de edición. En la Sumativa 1, el notebook genera las carpetas `figuras/` y `tablas/` que usa el informe. El informe se escribe en `informe.tex` y de ahí se genera el PDF del entregable, con el nombre definitivo (p. ej. `MCDI504_S1_1_GRUPO4.pdf`), igual que en los repositorios de MCDI501 y MCDI503:
+
+    ```bash
+    cd docs/informe_sumativo1
+    xelatex informe.tex && xelatex informe.tex   # dos pasadas: la segunda arma el índice
+    cp informe.pdf MCDI504_S1_1_GRUPO4.pdf
+    ```
+
+    Requiere XeLaTeX (BasicTeX o MacTeX) y la fuente Arial instalada; si no está, el documento usa TeX Gyre Heros como respaldo. XeLaTeX incrusta las fuentes en el PDF, que es lo que exige el formato institucional.
 
 ## Dataset
 El grupo trabaja con la Encuesta Nacional de Salud (ENS) 2016-2017 del Ministerio de Salud de Chile, archivo `ENS_2016_2017_Mortalidad_hasta_2023.csv` (6.233 registros y 1.175 columnas). La variable objetivo de la clasificación es `HTA` (sospecha de hipertensión arterial).
