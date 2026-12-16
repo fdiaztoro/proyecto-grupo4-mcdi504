@@ -33,7 +33,11 @@ Proyecto ABP del curso MCDI504 Machine Learning I (Magíster en Ciencia de Datos
 ## Dataset
 El grupo trabaja con la Encuesta Nacional de Salud (ENS) 2016-2017 del Ministerio de Salud de Chile, archivo `ENS_2016_2017_Mortalidad_hasta_2023.csv` (6.233 registros y 1.175 columnas). La variable objetivo de la clasificación es `HTA` (sospecha de hipertensión arterial).
 
-Como `data/raw/` no se sube a GitHub, cada integrante debe descargar el archivo desde la carpeta compartida del grupo (enlace: [completar]) y copiarlo en esa carpeta. No debe subirse a GitHub: contiene datos de salud a nivel individual. Para verificar que todos usan la misma versión:
+El archivo **no se versiona**: contiene datos de salud a nivel individual, por lo que `data/raw/` está excluido en `.gitignore` y no se publica en GitHub. En las entregas se adjunta como anexo, junto al informe y al notebook.
+
+Para trabajar en el proyecto hay que copiarlo a mano en `data/raw/`. Cada integrante lo obtiene de la carpeta compartida del grupo; la fuente original es la publicación oficial de la encuesta ([Departamento de Epidemiología, MINSAL](https://epi.minsal.cl/encuesta-ens/)).
+
+Para verificar que todos usan la misma versión:
 
 - Tamaño: 13.213.641 bytes
 - SHA-256: `6dfe3d74db9af2c283cefaccf42749a412c1139a57de0230ea8402fb5508f236`
