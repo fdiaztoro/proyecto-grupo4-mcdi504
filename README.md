@@ -13,7 +13,8 @@ Proyecto ABP del curso MCDI504 Machine Learning I (Magíster en Ciencia de Datos
 | Evaluación | Pondera | Vence |
 | --- | --- | --- |
 | Sumativa 1 · Fase 1: definición y orientación de la situación (PDF + notebook + repositorio) | 33 % | [por completar] |
-| Sumativa 2 | [por completar] | [por completar] |
+| Formativa 2 · Fase 2: regresión supervisada (PDF + notebook + repositorio) | 0 % (formativa) | 17 de enero de 2027 |
+| Sumativa 2 · Fases 2 y 3 | [por completar] | [por completar] |
 | Sumativa 3 | [por completar] | [por completar] |
 
 ## Estructura
