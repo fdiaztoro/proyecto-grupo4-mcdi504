@@ -1,0 +1,750 @@
+% Informe Sumativa 1 (Fase 1) - MCDI504 Machine Learning I - Grupo 4
+% Se compila con XeLaTeX (dos pasadas): fontspec no funciona con pdfLaTeX.
+%   xelatex informe.tex && xelatex informe.tex
+% Misma convención que los informes de MCDI501 y MCDI503: escala de grises,
+% booktabs, pie de página institucional y macros \proy... para los datos del grupo.
+% Base de datos: ENS_2016_2017_Mortalidad_hasta_2023.csv (original del grupo, 6.233 x 1.175).
+% Las figuras de figuras/ y las cifras de tablas/ las genera notebooks/F1_Definicion.ipynb.
+
+\documentclass[11pt,letterpaper]{article}
+
+% ===================== Codificación y fuentes =====================
+\usepackage{fontspec}
+\IfFontExistsTF{Arial}{\setmainfont{Arial}}{\setmainfont{TeX Gyre Heros}}
+\IfFontExistsTF{Courier New}{\setmonofont[Scale=0.85]{Courier New}}{}
+
+% ===================== Página y utilidades ========================
+\usepackage[left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+% ===================== Etiquetas en español (sin babel) ===========
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\refname}{Referencias}
+
+% ===================== Escala de grises (sin color) ================
+\definecolor{negro}{RGB}{0,0,0}
+\definecolor{gris}{RGB}{90,90,90}
+\definecolor{grisclaro}{RGB}{150,150,150}
+
+% ===================== Hipervínculos (negro) =======================
+\hypersetup{colorlinks=true, linkcolor=negro, urlcolor=negro, citecolor=negro,
+  pdftitle={MCDI504 Sumativa 1 - Grupo 4}, pdflang={es-CL}}
+
+% ===================== Numeración y estilo de títulos ==============
+% Apartados en romano (II, III, ...) y subapartados en arábigo (3.1, 3.2, ...),
+% igual que el índice exigido por el enunciado.
+\renewcommand{\thesection}{\Roman{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\titleformat{\section}{\large\bfseries\color{negro}}{\thesection}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{negro}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{0.75em}{0.25em}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.2em}
+\makeatletter
+\renewcommand*{\l@section}{\@dottedtocline{1}{0em}{2.1em}}
+\makeatother
+
+% ===================== Pie de página ===============================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\footnotesize\color{gris}Magíster en Ciencia de Datos e Inteligencia Artificial}
+\fancyfoot[R]{\footnotesize\color{gris}\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ===================== Comandos de apoyo ===========================
+% Rótulo de tabla (va arriba) y nota de fuente (va abajo), como en el entregable.
+% Usan \\* en vez de \\ : la forma con asterisco prohíbe el salto de página en ese
+% punto, así el rótulo nunca queda huérfano al pie de una página sin su tabla.
+\newcommand{\rotulo}[2]{\textbf{#1} \textit{#2}\\*[2pt]}
+\newcommand{\fuente}[1]{\\*[2pt]{\scriptsize\color{gris}#1}}
+
+% ===================== Datos del grupo ==============================
+\newcommand{\proyTitulo}{Detección de hipertensión arterial a partir de la ENS 2016-2017 con aprendizaje supervisado}
+\newcommand{\proyIntegrantes}{Felipe Díaz Toro, Pablo Ríos Passteni, Guillermo Subiabre Chacón, Ninoska Yévenes Hernández}
+\newcommand{\proyCurso}{MCDI504 Machine Learning I}
+\newcommand{\proyDataset}{Encuesta Nacional de Salud 2016-2017, Ministerio de Salud de Chile (\texttt{ENS\_2016\_2017\_Mortalidad\_hasta\_2023.csv})}
+\newcommand{\proyDocente}{David Ruete Zúñiga}
+\newcommand{\proyFecha}{17 de diciembre de 2026}
+\newcommand{\proyRepo}{\url{https://github.com/fdiaztoro/proyecto-grupo4-mcdi504}}
+
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.3em}
+\renewcommand{\baselinestretch}{1.07} % equivale al interlineado 1,15 de Word
+\renewcommand{\arraystretch}{1.12}
+
+\begin{document}
+\pagenumbering{arabic}
+
+% ===================================================================
+% I. PORTADA E ÍNDICE  (C9 - Transversal)
+% ===================================================================
+\thispagestyle{empty}
+\begin{center}
+\vspace*{0.3cm}
+\includegraphics[height=2.6cm]{logo_unab.png}\\[0.5cm]
+
+{\footnotesize\color{gris}\MakeUppercase{Magíster en Ciencia de Datos e Inteligencia Artificial}}\\[0.2cm]
+{\footnotesize\color{grisclaro}MCDI504: Machine Learning I}\\[0.8cm]
+
+{\Large\bfseries\color{negro} Evaluación Sumativa 1}\\[0.35cm]
+{\large\color{negro} Avance del proyecto, Fase 1 --- Definición y orientación de la situación}\\[0.45cm]
+
+{\small\itshape\color{gris} Informe técnico grupal \textperiodcentered\ 33\,\%}
+\end{center}
+
+\vspace{0.6cm}
+
+\begin{flushleft}
+\setlength{\extrarowheight}{4pt}
+\begin{tabular}{@{}>{\bfseries\color{negro}}l p{10.5cm}@{}}
+Título del proyecto: & \proyTitulo \\
+Integrantes:         & \proyIntegrantes \\
+Grupo:               & 4 \\
+Curso:               & \proyCurso \\
+Dataset:             & \proyDataset \\
+Docente:             & \proyDocente \\
+Fecha:               & \proyFecha \\
+Entregables:         & Este informe, el notebook \texttt{F1\_Definicion.ipynb} ejecutado de principio a fin y el repositorio del proyecto \\
+\end{tabular}
+\end{flushleft}
+
+\vspace{0.7cm}
+{\color{grisclaro}\hrule height 0.4pt}
+\vspace{0.5cm}
+
+% La entrada "I. Portada e índice" se registra aquí para que apunte a la página 1,
+% antes del salto que deja el índice en su propia página.
+\refstepcounter{section}
+\addcontentsline{toc}{section}{\protect\numberline{\thesection}Portada e índice}
+\clearpage
+
+{\small\tableofcontents}
+\clearpage
+
+% ===================================================================
+% RUBRICA C1 (6 pts): contexto del caso, situación de análisis,
+% objetivo analítico y relación entre problema, datos y objetivo.
+% ===================================================================
+\section{Introducción y contextualización}
+La hipertensión arterial (HTA) es una condición crónica y uno de los principales factores de riesgo cardiovascular. En Chile, la Encuesta Nacional de Salud (ENS) 2016-2017 estimó que 27,6\,\% de las personas de 15 años y más presenta sospecha de HTA, proporción que llega a 73,3\,\% desde los 65 años (Ministerio de Salud, 2017). La encuesta reúne entrevistas, mediciones físicas y exámenes de laboratorio, por lo que permite estudiar esta condición junto con otras características de las mismas personas.
+
+\textbf{Situación que origina el análisis.} La HTA se asocia con varias características a la vez y ninguna la identifica por sí sola. En los datos, 36,0\,\% de las personas con HTA tiene menos de 60 años, y 28,8\,\% de quienes tienen 60 o más no la presenta. Una regla manual basada en la edad cometería muchos errores. El Machine Learning ofrece una alternativa, porque aprende patrones a partir de ejemplos en lugar de depender de reglas definidas de antemano (Ruete, 2026a).
+
+\textbf{Objetivo analítico.} El proyecto busca clasificar a las personas según presenten o no HTA, a partir de variables que se pueden conocer sin medir la presión arterial. Esta primera fase no entrena modelos: define el problema, examina los datos y justifica el enfoque que usarán las fases siguientes.
+
+\begin{center}\footnotesize
+\rotulo{Tabla 1.}{Relación entre problema, datos y objetivo}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+Elemento & Descripción en el proyecto \\
+\midrule
+Contexto & Vigilancia de la salud de la población chilena mediante la ENS 2016-2017. \\
+Situación de análisis & La HTA se asocia con múltiples factores y las reglas simples dejan casos sin detectar. \\
+Datos disponibles & 6.233 registros y 1.175 variables, en formato tabular; 5.643 registros tienen la variable HTA. \\
+Objetivo analítico & Identificar la presencia de HTA con variables sociodemográficas, clínicas y de estilo de vida. \\
+Enfoque resultante & Existe una respuesta conocida y es una categoría: aprendizaje supervisado de clasificación binaria. \\
+\bottomrule
+\end{tabularx}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, secciones 1 y 4).}
+\end{center}
+
+% ===================================================================
+% RUBRICA C2 (6 pts): formulación, pregunta analítica, objetivo general
+% y específicos, tipo de datos, alcance y relación con el proceso KDD.
+% ===================================================================
+\section{Definición de la problemática y objetivos del proyecto}
+
+\subsection{Formulación del problema}
+Identificar a las personas con HTA requiere medir su presión arterial o conocer sus antecedentes. El problema consiste en determinar si otras características, como la edad, el nivel educacional, el índice de masa corporal (IMC) o la glucosa, contienen información suficiente para reconocer esa condición. En términos de ciencia de datos, se trata de aprender la relación entre un conjunto de variables de entrada y una etiqueta con dos valores.
+
+La etiqueta tiene un significado preciso. El Ministerio de Salud (2017) entiende por sospecha de HTA el autorreporte o tratamiento médico de hipertensión, o una presión superior a 140/90 mmHg en el promedio de tres tomas. En este informe, «HTA» se refiere a esa definición y no a un diagnóstico clínico confirmado.
+
+\subsection{Pregunta analítica}
+¿Es posible identificar a las personas que presentan HTA a partir de variables sociodemográficas, clínicas y de estilo de vida, sin usar las mediciones de presión arterial?
+
+\subsection{Objetivo general}
+Definir y justificar el enfoque de aprendizaje de un proyecto de Machine Learning orientado a identificar la presencia de HTA a partir de variables sociodemográficas, clínicas y de estilo de vida de la ENS 2016-2017, mediante el análisis inicial de los datos y su articulación con las etapas de la metodología KDD.
+
+\subsection{Objetivos específicos}
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item Definir analíticamente el problema, su variable objetivo y el alcance del análisis.
+  \item Caracterizar los datos disponibles y la relación de la HTA con las variables candidatas.
+  \item Clasificar el tipo de aprendizaje según la naturaleza de los datos y el objetivo.
+  \item Relacionar el enfoque seleccionado con cada etapa del proceso KDD.
+  \item Comparar el enfoque con alternativas y justificar su descarte.
+  \item Formalizar la definición del problema en un entorno reproducible.
+\end{itemize}
+
+\subsection{Tipo de datos considerados}
+Los datos son tabulares y provienen de una encuesta poblacional con tres orígenes: entrevista, medición física y examen de laboratorio. La unidad de análisis es una persona encuestada. De las 1.175 variables disponibles se trabaja con 11 candidatas, seis numéricas y cinco categóricas, y con una variable objetivo categórica binaria. El Anexo A detalla cada una con su tipo, sus códigos y su porcentaje de valores faltantes.
+
+\subsection{Alcance del análisis}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 2.}{Datos considerados y alcance del análisis}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+Aspecto & Definición en el proyecto \\
+\midrule
+Unidad de análisis & Una persona encuestada, de 15 a 98 años. \\
+Variables de entrada & 11 candidatas: 6 numéricas (edad, IMC, glucosa, colesterol total, triglicéridos y creatinina) y 5 categóricas (sexo, zona, nivel educacional, actividad física y sospecha de depresión). \\
+Variable objetivo & HTA, categórica binaria: 3.511 personas sin HTA (62,2\,\%) y 2.132 con HTA (37,8\,\%). \\
+Base de trabajo & 5.643 registros, tras excluir 590 sin HTA. \\
+Incluido en la Fase 1 & Definición del problema, análisis descriptivo, preparación de demostración y justificación del enfoque. \\
+Fuera de la Fase 1 & Imputación de faltantes, selección definitiva de variables, entrenamiento y evaluación de modelos. \\
+\bottomrule
+\end{tabularx}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, secciones 4.4 y 4.6).}
+\end{center}
+
+El 37,8\,\% describe a la muestra. Al aplicar el factor de expansión de la encuesta, la prevalencia es de 27,6\,\%, igual a la cifra oficial. Esta coincidencia respalda que la variable se está interpretando correctamente.
+
+\subsection{Relación entre el problema definido y el proceso KDD}
+KDD (\textit{Knowledge Discovery in Databases}) describe el recorrido completo desde los datos hasta el conocimiento: selección, preprocesamiento, transformación, minería de datos, e interpretación y evaluación (Fayyad et al., 1996). El problema definido orienta cada etapa. La pregunta analítica indica qué variables seleccionar y cuáles excluir, la etiqueta determina qué registros conservar, y el objetivo de clasificar fija cómo preparar los datos. La Fase 1 se concentra en las tres primeras etapas y deja proyectadas las dos últimas.
+
+% ===================================================================
+% RUBRICA C3 (9 pts): tipo de aprendizaje según problema, tipo de datos
+% y variable objetivo, con la relación entre los tres elementos. (ID1.1)
+% ===================================================================
+\section{Clasificación del tipo de aprendizaje}
+
+\subsection{Tipo de aprendizaje seleccionado}
+El proyecto corresponde a \textbf{aprendizaje supervisado de clasificación binaria}. En este tipo de aprendizaje el modelo se entrena con datos que incluyen el resultado correcto, y es de clasificación cuando ese resultado es una categoría y no un valor numérico continuo (Ruete, 2026a). Ambas condiciones se cumplen aquí, como resume la Tabla 3.
+
+\subsection{Relación entre datos, variable objetivo y tipo de aprendizaje}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 3.}{Criterios que determinan el tipo de aprendizaje}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+Criterio & Evidencia en los datos & Decisión metodológica \\
+\midrule
+Existencia de etiqueta & HTA está registrada en 5.643 de 6.233 personas (90,5\,\%). & Aprendizaje supervisado. \\
+Tipo de variable objetivo & Categórica, con dos valores excluyentes. & Clasificación binaria. \\
+Tipo de datos de entrada & Tabla con 6 variables numéricas y 5 categóricas. & Codificar y escalar antes de modelar. \\
+Propósito & Asignar una condición a cada persona. & Predicción de clase, no de una cantidad. \\
+Señal en las candidatas & Correlación con HTA de 0,57 en edad, −0,32 en nivel educacional y 0,22 en glucosa. & Es viable avanzar al modelamiento. \\
+Balance de clases & 62,2\,\% y 37,8\,\%. & Partición estratificada y métricas por clase. \\
+\bottomrule
+\end{tabularx}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, sección 5.1).}
+\end{center}
+
+El desbalance moderado tiene una consecuencia práctica. Un modelo que respondiera siempre «sin HTA» acertaría en 62,2\,\% de los casos sin detectar a nadie, por lo que la exactitud por sí sola no servirá para evaluar los modelos futuros.
+
+% ===================================================================
+% RUBRICA C4 (6 pts): función del modelo en las cinco etapas del KDD.
+% ID1.2 pide además un diagrama de flujo con etapas rotuladas y una
+% descripción de 1-2 líneas por etapa: Figura 1 + Tabla 4.
+% ===================================================================
+\section{Relación entre Machine Learning y metodología KDD}
+El Machine Learning forma parte de KDD como herramienta de la etapa de minería de datos (Ruete, 2026b). Su influencia, sin embargo, comienza antes: el modelo que se usará condiciona qué datos se seleccionan y cómo se preparan. La Tabla 4 detalla la función del modelo en cada etapa, y la Figura 1 muestra el avance del proyecto.
+
+\begin{center}\footnotesize
+\rotulo{Tabla 4.}{Función del modelo en cada etapa KDD}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Etapa & Función del modelo & Aplicación en el proyecto \\
+\midrule
+Selección & Define qué necesita: una etiqueta y variables de entrada disponibles al predecir. & Se eligen HTA y 11 candidatas. Se excluyen las presiones medidas y otras variables que revelan la respuesta. \\
+Preprocesamiento & Exige ejemplos etiquetados y fija cómo tratar los faltantes. & Se excluyen 590 registros sin HTA y se cuantifican faltantes y valores atípicos. \\
+Transformación & Requiere entradas numéricas y en escalas comparables. & Se codifican las categorías y se normalizan las variables numéricas, como demostración. \\
+Modelamiento (minería de datos) & Aprende la relación entre las entradas y la etiqueta, y predice casos nuevos. & Proyectado: se compararán modelos de clasificación supervisada. \\
+Interpretación y evaluación & Entrega predicciones y errores para juzgar su utilidad. & Proyectado: métricas por clase y revisión del sentido clínico de los resultados. \\
+\bottomrule
+\end{tabularx}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, secciones 3 y 5.2).}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.74\linewidth]{figuras/diagrama_kdd.png}\\*[4pt]
+{\footnotesize\textbf{Figura 1.} \textit{Proceso KDD aplicado al proyecto y estado de cada etapa en la Fase 1.}}\\*[2pt]
+{\scriptsize\color{gris}Fuente: elaboración propia a partir de Fayyad et al. (1996) (notebook, sección 5.2).}
+\end{center}
+
+% ===================================================================
+% RUBRICA C5 (9 pts): notebook con definición del problema, objetivos,
+% estructura del flujo, código base y correspondencia con el enfoque.
+% ===================================================================
+\section{Notebook F1\_Definicion.ipynb}
+El notebook es la evidencia computacional de la Fase 1. Se guarda como \texttt{F1\_Definicion.ipynb}, sin tilde, para evitar problemas de compatibilidad, y se ejecuta completo desde cero. Utiliza pandas para manejar los datos (pandas development team, s.\,f.), SciPy para las pruebas de correlación (The SciPy community, s.\,f.) y scikit-learn para la normalización (scikit-learn developers, s.\,f.-b).
+
+\subsection{Estructura del flujo}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 5.}{Estructura del notebook y correspondencia con el enfoque}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Sección & Contenido & Aporte al enfoque supervisado \\
+\midrule
+1 a 3 & Definición del problema, objetivos y flujo KDD & Establece la pregunta y la etiqueta \\
+4.1 a 4.3 & Librerías, carga y estructura de la base & Verifica dimensiones, tipos y faltantes \\
+4.4 & Variable objetivo y candidatas & Confirma una etiqueta binaria \\
+4.5 & Exclusión por fuga de información & Evita usar variables que contienen la respuesta \\
+4.6 & Base de trabajo & Conserva solo ejemplos etiquetados \\
+4.7 y 4.8 & Estadística descriptiva y boxplots & Compara los grupos con y sin HTA \\
+4.9 y 4.10 & Correlación de Pearson y p-valores & Evalúa la señal de las candidatas \\
+4.11 & Normalización & Ensaya la preparación para modelar \\
+5 y 6 & Correspondencia con KDD y comparación de enfoques & Fundamenta la decisión y los descartes \\
+7 y 8 & Decisiones, limitaciones y proyección & Asegura la trazabilidad \\
+\bottomrule
+\end{tabularx}
+\fuente{Fuente: elaboración propia.}
+\end{center}
+
+\subsection{Código base}
+El siguiente extracto reúne los pasos centrales: verificar la regla que define la etiqueta, construir la base de trabajo, calcular las correlaciones y normalizar solo las variables numéricas. El orden sigue el apunte de la fase, que propone comprender los datos antes de transformarlos (Ruete, 2026c).
+
+{\footnotesize
+\begin{verbatim}
+# Regla que reconstruye la etiqueta (sección 4.5)
+presion_alta  = (df["m2p11a_PAS"] >= 140) | (df["m2p11a_PAD"] >= 90)
+responde_h4_h5 = (df["h4"] == 1) & (df["h5"] == 1)
+
+# Base de trabajo: solo registros etiquetados (sección 4.6)
+bbdd2 = df.loc[df[OBJETIVO].notna(), candidatas + [OBJETIVO]].reset_index(drop=True)
+
+# Correlación de Pearson (sección 4.9)
+correlacion = bbdd2.corr(method="pearson").rename(index=CORTOS, columns=CORTOS)
+
+# Normalización de las variables numéricas (sección 4.11)
+scaler = MinMaxScaler()
+bbdd_norm = pd.DataFrame(scaler.fit_transform(bbdd2[numericas]), columns=numericas)
+bbdd_norm_completa = pd.concat([bbdd_norm, bbdd1[categoricas + [OBJETIVO]]], axis=1)
+\end{verbatim}
+}
+
+\subsection{Resultados técnicos}
+\textbf{Fuga de información.} Existe fuga cuando el modelo usa información que no estaría disponible al momento de predecir (scikit-learn developers, s.\,f.-a). Tener presión elevada o responder 1 en las preguntas \texttt{h4} y \texttt{h5} del módulo de hipertensión reproduce la etiqueta en 99,0\,\% de los casos. Incluir esas variables daría un desempeño alto, pero ficticio, por lo que se excluyen (Anexo B).
+
+\textbf{Comparación de los grupos.} La mediana de edad es de 39 años sin HTA y de 65 con HTA, la diferencia más marcada. En las demás variables numéricas las medianas son algo mayores en el grupo con HTA, pero los rangos se superponen (Figura 2). En las categóricas destaca el nivel educacional: la HTA alcanza 65,4\,\% con menos de 8 años de estudio y 19,8\,\% con más de 12 (Anexo D).
+
+\begin{center}
+\includegraphics[width=0.92\linewidth]{figuras/boxplot_numericas.png}\\*[4pt]
+{\footnotesize\textbf{Figura 2.} \textit{Distribución de las variables numéricas según HTA.}}\\*[2pt]
+{\scriptsize\color{gris}Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, sección 4.8).}
+\end{center}
+
+\textbf{Valores atípicos.} La glucosa concentra la mayor cantidad, con 480 registros (9,43\,\%) fuera de 1,5 veces el rango intercuartílico. No se eliminan, porque pueden corresponder a personas con diabetes u otras enfermedades relevantes para el problema.
+
+\textbf{Correlación.} La edad muestra la asociación más alta con la HTA (r = 0,57), seguida por el nivel educacional (r = −0,32). Ambas se relacionan entre sí (r = −0,46), de modo que parte de la asociación con la educación puede deberse a la edad. Glucosa, IMC, creatinina y actividad física presentan asociaciones débiles (Figura 3). En las variables categóricas el coeficiente depende de los códigos asignados y se usa solo como señal exploratoria.
+
+\textbf{Significancia.} De los 66 pares evaluados, 50 tienen p < 0,05, pero solo 4 alcanzan una correlación de 0,30 o más en valor absoluto. Con miles de registros, hasta una relación muy débil resulta significativa, por lo que el p-valor se interpreta junto con la magnitud (Figura 4). El sexo (p = 0,210) y la sospecha de depresión (p = 0,745) no muestran relación lineal con la HTA. Se mantienen como candidatas porque Pearson no detecta interacciones ni relaciones no lineales.
+
+\textbf{Normalización.} Las seis variables numéricas quedan entre 0 y 1. El ensayo reveló una limitación: los valores extremos comprimen al resto, y la mediana de la creatinina normalizada es de solo 0,04 (Anexo G). En las fases siguientes convendrá evaluar una transformación logarítmica o un escalador robusto.
+
+\begin{center}
+\includegraphics[width=0.78\linewidth]{figuras/correlacion_pearson.png}\\*[4pt]
+{\footnotesize\textbf{Figura 3.} \textit{Matriz de correlación de Pearson entre las candidatas y la HTA.}}\\*[2pt]
+{\scriptsize\color{gris}Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, sección 4.9).}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.78\linewidth]{figuras/pvalores_pearson.png}\\*[4pt]
+{\footnotesize\textbf{Figura 4.} \textit{P-valores de la correlación de Pearson.}}\\*[2pt]
+{\scriptsize\color{gris}Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, sección 4.10).}
+\end{center}
+
+% ===================================================================
+% RUBRICA C6 (9 pts): comparación con alternativas y justificación del
+% descarte. ID1.3 pide una tabla de síntesis de los TRES tipos de
+% aprendizaje con definición operativa, ejemplo típico y dato o señal.
+% ===================================================================
+\section{Comparación de enfoques}
+
+\subsection{Síntesis de los tipos de aprendizaje}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 6.}{Comparación de los tres tipos de aprendizaje}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+Tipo & Definición operativa & Ejemplo típico & Dato o señal \\
+\midrule
+Supervisado & Aprende de ejemplos con respuesta conocida para predecirla en casos nuevos. & Predecir el riesgo crediticio de un cliente. & Datos etiquetados \\
+No supervisado & Busca grupos o patrones en datos sin respuesta conocida. & Segmentar clientes según su comportamiento de compra. & Datos sin etiquetas \\
+Por refuerzo & Un agente aprende una estrategia al actuar en un entorno. & Controlar un vehículo autónomo. & Recompensas o penalizaciones \\
+\bottomrule
+\end{tabularx}
+\fuente{Fuente: elaboración propia a partir de Ruete (2026a).}
+\end{center}
+
+\subsection{Enfoques alternativos y justificación del descarte}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 7.}{Alternativas evaluadas para el problema de HTA}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+Enfoque & Relación con los datos y el objetivo & Decisión \\
+\midrule
+Clasificación supervisada & Aprovecha la etiqueta disponible y entrega la respuesta que pide la pregunta analítica. & Seleccionada. \\
+Regresión supervisada & Podría estimar la presión sistólica. Pero entre las personas con HTA y presión medida, 611 de 1.999 (30,6\,\%) están bajo 140/90. & Descartada: predecir la presión no identificaría esos casos. \\
+Agrupamiento (no supervisado) & Encontraría perfiles de salud sin usar la etiqueta. Nada garantiza que esos grupos coincidan con tener o no HTA. & Descartado como enfoque principal; posible complemento exploratorio. \\
+Aprendizaje por refuerzo & Requiere acciones sucesivas y recompensas. La ENS es transversal y observa a cada persona en un solo período. & Descartado: los datos no lo permiten. \\
+Reglas manuales & Un corte de 60 años dejaría fuera a 768 de 2.132 personas con HTA (36,0\,\%). & Descartadas; pueden servir como línea base. \\
+\bottomrule
+\end{tabularx}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, secciones 4.5 y 6.2).}
+\end{center}
+
+La alternativa más cercana es el agrupamiento, porque trabaja con los mismos datos tabulares. Se descarta porque ignoraría la información más valiosa disponible, que es la condición ya registrada de 5.643 personas. Además, no responde la pregunta analítica, que pide identificar una condición específica.
+
+La literatura respalda la elección. Una revisión sistemática de modelos de predicción de hipertensión encontró un desempeño similar entre los modelos de regresión tradicional y los de Machine Learning, con un estadístico C combinado de 0,75 y 0,76 (Chowdhury et al., 2022). De ahí se desprende una orientación para las fases siguientes: comenzar por modelos simples e interpretables, y exigir que los más complejos demuestren una mejora.
+
+% ===================================================================
+% RUBRICA C7 (6 pts): decisiones técnicas, cambios realizados, relación
+% con el enfoque y correspondencia informe - notebook - repositorio.
+% ===================================================================
+\section{Documentación del proceso}
+
+\subsection{Decisiones técnicas y su relación con el enfoque}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 8.}{Decisiones técnicas de la Fase 1}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{1.4cm}@{}}
+\toprule
+Decisión & Justificación & Relación con el enfoque & Notebook \\
+\midrule
+Usar HTA como objetivo & Está en 90,5\,\% de los registros y reproduce la prevalencia oficial. & Aporta la etiqueta. & 4.4 \\
+Limitar a 11 candidatas & 737 de 1.175 variables tienen más de 50\,\% de faltantes. & Entradas interpretables y con cobertura. & 4.3, 4.4 \\
+Excluir variables con fuga & Reproducen la etiqueta en 99,0\,\% de los casos. & Evita un desempeño ficticio. & 4.5 \\
+Excluir 590 registros & No tienen HTA y casi ninguno tiene mediciones. & Solo se aprende de ejemplos etiquetados. & 4.6 \\
+No imputar ni eliminar atípicos & Pueden ser casos reales; la imputación debe ajustarse con entrenamiento. & Conserva información y evita fuga. & 4.6, 4.8 \\
+Normalizar solo lo numérico & Las categorías no son magnitudes. & Prepara algoritmos sensibles a la escala. & 4.11 \\
+\bottomrule
+\end{tabularx}
+\fuente{Fuente: elaboración propia.}
+\end{center}
+
+\subsection{Cambios realizados}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 9.}{Cambios durante la fase}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Planteamiento inicial} & \textbf{Versión final} & \textbf{Motivo} \\
+\midrule
+Objetivo general: desarrollar un modelo. & Definir y justificar el enfoque. & La Fase 1 no incluye modelamiento. \\
+10 variables candidatas. & 11, con nivel educacional. & Se asocia con la HTA y solo falta en 0,9\,\% de los registros. \\
+Prevalencia de 37,8\,\%. & Se distingue la muestral (37,8\,\%) de la ponderada (27,6\,\%). & La muestra no representa al país sin el factor de expansión. \\
+Transformación en fases posteriores. & Codificación y normalización de demostración. & Comprobar que los datos admiten la preparación prevista. \\
+Base en Excel de 1.173 columnas. & CSV original, de 1.175 columnas. & Es la base definida por el grupo; se verifica con su huella SHA-256. \\
+\bottomrule
+\end{tabularx}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, sección 7.2).}
+\end{center}
+
+\subsection{Correspondencia entre informe, notebook y repositorio}
+El repositorio del proyecto (\proyRepo) reúne los tres componentes. El notebook genera las figuras y tablas de datos que cita este informe, de modo que cada resultado se puede rastrear hasta su código.
+
+\begin{center}\footnotesize
+\rotulo{Tabla 10.}{Trazabilidad entre componentes}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Informe} & \textbf{Notebook} & \textbf{Repositorio} \\
+\midrule
+II y III. Problema y objetivos & Secciones 1 y 2 & \texttt{notebooks/F1\_Definicion.ipynb} \\
+IV. Tipo de aprendizaje & Secciones 4.4 y 5.1 & \texttt{tablas/variables\_candidatas.csv} \\
+V. Relación con KDD & Secciones 3 y 5.2 & \texttt{figuras/diagrama\_kdd.png} \\
+VI. Resultados técnicos & Secciones 4.5 a 4.11 & \texttt{figuras/} y \texttt{tablas/} \\
+VII. Comparación de enfoques & Sección 6 & \texttt{notebooks/F1\_Definicion.ipynb} \\
+VIII. Documentación & Sección 7 & \texttt{README.md} e historial de cambios \\
+\bottomrule
+\end{tabularx}
+\fuente{Nota: figuras y tablas están en \texttt{docs/informe\_sumativo1/}. Los datos no se publican en el repositorio.}
+\end{center}
+
+% ===================================================================
+% RUBRICA C8 (9 pts): síntesis de decisiones, relación con KDD y
+% proyección del enfoque en el desarrollo del proyecto.
+% ===================================================================
+\section{Conclusiones}
+\textbf{Síntesis de decisiones.} La Fase 1 convirtió una situación de salud pública en un problema analítico preciso: identificar la presencia de HTA con variables que no requieren medir la presión arterial. La existencia de una etiqueta binaria en 5.643 registros fundamenta el aprendizaje supervisado de clasificación. Las alternativas se descartaron según los datos y el objetivo, y la exclusión de las variables que revelan la respuesta protege la validez de los resultados futuros.
+
+\textbf{Relación con KDD.} Se completó la selección y se avanzó en el preprocesamiento y la transformación. El análisis mostró que la edad es la variable más asociada con la HTA, que ninguna candidata separa por sí sola a los grupos y que el perfil lipídico falta en 34,5\,\% de la base de trabajo. Estos hallazgos determinan lo que las etapas siguientes deben resolver.
+
+\textbf{Proyección del enfoque.} Las fases siguientes deberán:
+\begin{itemize}[nosep,leftmargin=1.4em]
+  \item decidir entre imputar o prescindir del perfil lipídico: con las 11 candidatas completas quedan 3.145 registros, y sin él, 4.476;
+  \item separar entrenamiento y prueba de forma estratificada, y ajustar la preparación solo con entrenamiento;
+  \item comparar modelos de clasificación, comenzando por uno simple e interpretable;
+  \item evaluar con matriz de confusión, sensibilidad, precisión y área bajo la curva ROC. La sensibilidad será prioritaria, porque en un tamizaje no detectar a una persona con HTA suele ser el error más grave.
+\end{itemize}
+
+\textbf{Limitaciones.} La etiqueta es una sospecha y no un diagnóstico. El diseño transversal permite identificar asociaciones, pero no causas ni riesgo futuro. Salvo la prevalencia ponderada, los resultados describen a la muestra. La redacción exacta de las preguntas sobre hipertensión debe confirmarse en el libro de códigos de la encuesta.
+
+% ===================================================================
+% RUBRICA C12 (9 pts): mínimo 5 fuentes (2 del material docente,
+% 2 de documentación técnica oficial, 1 académica), citadas en el texto,
+% con correspondencia entre citas y referencias, en APA 7.
+% ===================================================================
+\section{Uso de fuentes, citación y referencias}
+El informe se apoya en tres apuntes del curso, documentación técnica oficial de las librerías utilizadas, la publicación oficial de la encuesta y dos fuentes académicas.
+
+\begingroup\footnotesize\setlength{\parindent}{-0.8cm}\leftskip0.8cm\setlength{\parskip}{0.45em}
+Chowdhury, M. Z. I., Naeem, I., Quan, H., Leung, A. A., Sikdar, K. C., O'Beirne, M., \& Turin, T. C. (2022). Prediction of hypertension using traditional regression and machine learning models: A systematic review and meta-analysis. \textit{PLOS ONE}, \textit{17}(4), e0266334. \url{https://doi.org/10.1371/journal.pone.0266334}
+
+Fayyad, U., Piatetsky-Shapiro, G., \& Smyth, P. (1996). From data mining to knowledge discovery in databases. \textit{AI Magazine}, \textit{17}(3), 37--54.
+
+Ministerio de Salud. (2017). \textit{Encuesta Nacional de Salud 2016-2017: Primeros resultados}. Departamento de Epidemiología, Gobierno de Chile. \url{https://epi.minsal.cl/encuesta-ens/}
+
+pandas development team. (s.\,f.). \textit{pandas documentation}. \url{https://pandas.pydata.org/docs/}
+
+Ruete, D. (2026a). \textit{Introducción al Machine Learning} [Apunte]. Universidad Andrés Bello.
+
+Ruete, D. (2026b). \textit{Relación entre ML y Metodología KDD} [Apunte]. Universidad Andrés Bello.
+
+Ruete, D. (2026c). \textit{Fase 1: Estadística descriptiva, correlación y normalización de datos} [Apunte]. Universidad Andrés Bello.
+
+scikit-learn developers. (s.\,f.-a). \textit{Common pitfalls and recommended practices}. \url{https://scikit-learn.org/stable/common_pitfalls.html}
+
+scikit-learn developers. (s.\,f.-b). \textit{MinMaxScaler}. \url{https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.MinMaxScaler.html}
+
+The SciPy community. (s.\,f.). \textit{scipy.stats.pearsonr}. \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.pearsonr.html}\par
+\endgroup
+
+% ===================================================================
+% RUBRICA C13 (3 pts): tablas, figuras y resultados complementarios
+% derivados del análisis, con relación directa con el contenido.
+% ===================================================================
+\section{Anexos}
+Los anexos contienen las tablas y figuras que respaldan el desarrollo. Los resultados provienen del notebook, y sus archivos están en el repositorio.
+
+\subsection*{Anexo A. Variables candidatas (respalda las secciones 3.5 y 4.2)}
+\addcontentsline{toc}{subsection}{Anexo A. Variables candidatas (respalda las secciones 3.5 y 4.2)}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 11.}{Variables candidatas y porcentaje de valores faltantes en la base original}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}p{3.9cm} l >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textnormal{\textbf{Variable}} & \textbf{Tipo} & \textbf{Descripción y códigos} & \textbf{Faltantes (\%)} \\
+\midrule
+Edad & Numérica & Años cumplidos & 0,0 \\
+IMC & Numérica & Índice de masa corporal, kg/m\textsuperscript{2} & 12,0 \\
+Glucosa & Numérica & Glucosa en sangre, mg/dL & 17,9 \\
+Colesterol\_Total & Numérica & Colesterol total, mg/dL & 40,4 \\
+Trigliceridos & Numérica & Triglicéridos, mg/dL & 40,4 \\
+Creatinina\_en\_Sangre & Numérica & Creatinina en sangre, mg/dL & 15,3 \\
+Sexo & Categórica & 1 = hombre, 2 = mujer & 0,0 \\
+Zona & Categórica & 1 = urbana, 2 = rural & 0,0 \\
+NEDU1\_MINSAL\_1 & Categórica & Años de estudio: 1 = menos de 8, 2 = 8 a 12, 3 = más de 12 & 0,9 \\
+GPAQ & Categórica & Nivel de actividad física: 1 = bajo, 2 = moderado, 3 = alto & 3,5 \\
+Sospecha\_Depresion & Categórica & 0 = no, 1 = sí & 7,2 \\
+\bottomrule
+\end{tabularx}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, sección 4.4).}
+\end{center}
+
+\subsection*{Anexo B. Variables excluidas por fuga de información (respalda la sección 6.3)}
+\addcontentsline{toc}{subsection}{Anexo B. Variables excluidas por fuga de información (respalda la sección 6.3)}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 12.}{Variables que revelan la respuesta y su correlación de Spearman con la HTA}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}X r@{}}
+\toprule
+\textnormal{\textbf{Variable}} & \textbf{Origen} & \textbf{Correlación} \\
+\midrule
+h5 & Módulo de hipertensión del cuestionario & −0,72 \\
+m2p11a\_PAS & Presión sistólica medida & 0,69 \\
+m2p1 & Pregunta previa a la toma de presión & −0,68 \\
+h4 & Módulo de hipertensión del cuestionario & −0,67 \\
+h2 & Módulo de hipertensión del cuestionario & −0,57 \\
+RCV\_CHILENO\_RECODIFICADO & Indicador derivado (riesgo cardiovascular) & 0,47 \\
+SINDROME\_METABOLICO & Indicador derivado & 0,41 \\
+m2p11a\_PAD & Presión diastólica medida & 0,41 \\
+\bottomrule
+\end{tabularx}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, sección 4.5). La lista reúne los casos más claros y no es exhaustiva.}
+\end{center}
+
+\subsection*{Anexo C. Resumen de las variables numéricas (respalda la sección 6.3)}
+\addcontentsline{toc}{subsection}{Anexo C. Resumen de las variables numéricas (respalda la sección 6.3)}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 13.}{Estadística descriptiva de la base de trabajo}
+\begin{tabular}{@{}l r r r r r r r@{}}
+\toprule
+\textbf{Variable} & \textbf{n} & \textbf{Media} & \textbf{Desv. est.} & \textbf{Mínimo} & \textbf{Mediana} & \textbf{Máximo} & \textbf{Asimetría} \\
+\midrule
+Edad (años) & 5.643 & 49,60 & 19,31 & 15,00 & 51,00 & 98,00 & 0,00 \\
+IMC (kg/m\textsuperscript{2}) & 5.474 & 28,93 & 5,58 & 14,76 & 28,31 & 63,51 & 0,89 \\
+Glucosa (mg/dL) & 5.092 & 100,00 & 36,18 & 44,00 & 91,00 & 552,00 & 4,96 \\
+Colesterol total (mg/dL) & 3.696 & 181,37 & 40,13 & 77,00 & 178,00 & 410,00 & 0,57 \\
+Triglicéridos (mg/dL) & 3.696 & 144,00 & 92,31 & 20,00 & 121,00 & 1.216,00 & 3,17 \\
+Creatinina (mg/dL) & 5.254 & 0,78 & 0,37 & 0,32 & 0,74 & 11,18 & 15,10 \\
+\bottomrule
+\end{tabular}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, sección 4.7).}
+\end{center}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 14.}{Mediana y rango intercuartílico según HTA}
+\begin{tabular}{@{}l c c@{}}
+\toprule
+\textbf{Variable} & \textbf{Sin HTA} & \textbf{Con HTA} \\
+\midrule
+Edad (años) & 39,0 (27,0 a 53,5) & 65,0 (55,0 a 74,0) \\
+IMC (kg/m\textsuperscript{2}) & 27,6 (24,5 a 31,3) & 29,6 (26,3 a 33,4) \\
+Glucosa (mg/dL) & 89,0 (84,0 a 95,0) & 97,0 (89,0 a 110,0) \\
+Colesterol total (mg/dL) & 175,0 (152,0 a 202,0) & 184,0 (155,0 a 211,0) \\
+Triglicéridos (mg/dL) & 113,0 (80,0 a 163,0) & 134,0 (100,0 a 191,0) \\
+Creatinina (mg/dL) & 0,72 (0,62 a 0,84) & 0,77 (0,66 a 0,93) \\
+\bottomrule
+\end{tabular}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, sección 4.7).}
+\end{center}
+
+\subsection*{Anexo D. HTA por edad y por categoría (respalda la sección 6.3)}
+\addcontentsline{toc}{subsection}{Anexo D. HTA por edad y por categoría (respalda la sección 6.3)}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 15.}{Porcentaje de personas con HTA en cada grupo de la muestra}
+\begin{tabular}{@{}l l r r@{}}
+\toprule
+\textbf{Variable} & \textbf{Categoría} & \textbf{n} & \textbf{Con HTA (\%)} \\
+\midrule
+Grupo de edad & 15 a 29 & 1.109 & 2,5 \\
+ & 30 a 44 & 1.195 & 13,1 \\
+ & 45 a 59 & 1.423 & 41,0 \\
+ & 60 a 74 & 1.311 & 66,0 \\
+ & 75 y más & 605 & 82,5 \\
+\addlinespace
+Sexo & Hombre & 2.054 & 38,9 \\
+ & Mujer & 3.589 & 37,2 \\
+\addlinespace
+Zona & Urbana & 4.757 & 36,8 \\
+ & Rural & 886 & 43,2 \\
+\addlinespace
+Nivel educacional & Menos de 8 años & 1.374 & 65,4 \\
+ & 8 a 12 años & 3.007 & 32,3 \\
+ & Más de 12 años & 1.212 & 19,8 \\
+\addlinespace
+Actividad física & Bajo & 2.275 & 44,6 \\
+ & Moderado & 1.252 & 38,2 \\
+ & Alto & 1.916 & 29,5 \\
+\addlinespace
+Sospecha de depresión & No & 4.573 & 38,0 \\
+ & Sí & 653 & 37,4 \\
+\bottomrule
+\end{tabular}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, secciones 4.4 y 4.7). Porcentajes muestrales, sin ponderar.}
+\end{center}
+
+\subsection*{Anexo E. Matriz de correlación de Pearson (respalda la sección 6.3)}
+\addcontentsline{toc}{subsection}{Anexo E. Matriz de correlación de Pearson (respalda la sección 6.3)}
+
+\begin{center}\scriptsize
+\rotulo{Tabla 16.}{Coeficientes de correlación de Pearson}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}l r r r r r r r r r r r r@{}}
+\toprule
+\textbf{Variable} & \textbf{Edad} & \textbf{IMC} & \textbf{Gluc.} & \textbf{Colest.} & \textbf{Triglic.} & \textbf{Creatin.} & \textbf{Sexo} & \textbf{Zona} & \textbf{Educ.} & \textbf{Activ.} & \textbf{Depres.} & \textbf{HTA} \\
+\midrule
+Edad & 1,00 & 0,11 & 0,22 & 0,20 & 0,12 & 0,15 & 0,04 & 0,08 & −0,46 & −0,18 & −0,05 & 0,57 \\
+IMC & 0,11 & 1,00 & 0,17 & 0,10 & 0,22 & −0,02 & 0,11 & 0,07 & −0,14 & −0,07 & 0,03 & 0,17 \\
+Glucosa & 0,22 & 0,17 & 1,00 & 0,10 & 0,23 & 0,05 & −0,01 & 0,02 & −0,16 & −0,06 & 0,02 & 0,22 \\
+Colesterol & 0,20 & 0,10 & 0,10 & 1,00 & 0,42 & 0,02 & 0,05 & 0,01 & −0,06 & −0,02 & −0,01 & 0,08 \\
+Triglicéridos & 0,12 & 0,22 & 0,23 & 0,42 & 1,00 & 0,10 & −0,10 & 0,02 & −0,06 & −0,01 & −0,02 & 0,11 \\
+Creatinina & 0,15 & −0,02 & 0,05 & 0,02 & 0,10 & 1,00 & −0,27 & 0,00 & −0,03 & −0,03 & −0,03 & 0,14 \\
+Sexo & 0,04 & 0,11 & −0,01 & 0,05 & −0,10 & −0,27 & 1,00 & 0,03 & −0,07 & −0,16 & 0,11 & −0,02 \\
+Zona & 0,08 & 0,07 & 0,02 & 0,01 & 0,02 & 0,00 & 0,03 & 1,00 & −0,20 & −0,04 & −0,03 & 0,05 \\
+Nivel educ. & −0,46 & −0,14 & −0,16 & −0,06 & −0,06 & −0,03 & −0,07 & −0,20 & 1,00 & 0,11 & 0,00 & −0,32 \\
+Act. física & −0,18 & −0,07 & −0,06 & −0,02 & −0,01 & −0,03 & −0,16 & −0,04 & 0,11 & 1,00 & −0,01 & −0,14 \\
+Sosp. depresión & −0,05 & 0,03 & 0,02 & −0,01 & −0,02 & −0,03 & 0,11 & −0,03 & 0,00 & −0,01 & 1,00 & 0,00 \\
+HTA & 0,57 & 0,17 & 0,22 & 0,08 & 0,11 & 0,14 & −0,02 & 0,05 & −0,32 & −0,14 & 0,00 & 1,00 \\
+\bottomrule
+\end{tabular}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, sección 4.9).}
+\end{center}
+
+\subsection*{Anexo F. P-valores de la correlación con la HTA (respalda la sección 6.3)}
+\addcontentsline{toc}{subsection}{Anexo F. P-valores de la correlación con la HTA (respalda la sección 6.3)}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 17.}{Correlación con la HTA y significancia}
+\begin{tabular}{@{}l r r c@{}}
+\toprule
+\textbf{Variable} & \textbf{r} & \textbf{p-valor} & \textbf{p < 0,05} \\
+\midrule
+Edad & 0,57 & < 0,001 & Sí \\
+Nivel educ. & −0,32 & < 0,001 & Sí \\
+Glucosa & 0,22 & < 0,001 & Sí \\
+IMC & 0,17 & < 0,001 & Sí \\
+Creatinina & 0,14 & < 0,001 & Sí \\
+Act. física & −0,14 & < 0,001 & Sí \\
+Triglicéridos & 0,11 & < 0,001 & Sí \\
+Colesterol & 0,08 & < 0,001 & Sí \\
+Zona & 0,05 & < 0,001 & Sí \\
+Sexo & −0,02 & 0,210 & No \\
+Sosp. depresión & 0,00 & 0,745 & No \\
+\bottomrule
+\end{tabular}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, sección 4.10).\\ La matriz completa está en \texttt{tablas/matriz\_pvalores.csv}.}
+\end{center}
+
+\subsection*{Anexo G. Variables normalizadas (respalda la sección 6.3)}
+\addcontentsline{toc}{subsection}{Anexo G. Variables normalizadas (respalda la sección 6.3)}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 18.}{Resumen de las variables normalizadas entre 0 y 1}
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+\textbf{Variable} & \textbf{Media} & \textbf{Desv. est.} & \textbf{Q1} & \textbf{Mediana} & \textbf{Q3} \\
+\midrule
+Edad & 0,417 & 0,233 & 0,229 & 0,434 & 0,602 \\
+IMC & 0,291 & 0,114 & 0,211 & 0,278 & 0,354 \\
+Glucosa & 0,110 & 0,071 & 0,081 & 0,093 & 0,110 \\
+Colesterol total & 0,313 & 0,120 & 0,228 & 0,303 & 0,387 \\
+Triglicéridos & 0,104 & 0,077 & 0,055 & 0,084 & 0,129 \\
+Creatinina & 0,043 & 0,034 & 0,029 & 0,039 & 0,051 \\
+\bottomrule
+\end{tabular}
+\fuente{Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, sección 4.11).}
+\end{center}
+
+\subsection*{Anexo H. Valores faltantes en la base original (respalda la sección 8.1)}
+\addcontentsline{toc}{subsection}{Anexo H. Valores faltantes en la base original (respalda la sección 8.1)}
+
+\begin{center}
+\includegraphics[width=0.82\linewidth]{figuras/faltantes_ens.png}\\*[4pt]
+{\footnotesize\textbf{Figura 5.} \textit{Distribución del porcentaje de valores faltantes entre las 1.175 variables.}}\\*[2pt]
+{\scriptsize\color{gris}Fuente: elaboración propia con datos de la ENS 2016-2017 (notebook, sección 4.3).}
+\end{center}
+
+\subsection*{Anexo I. Correspondencia con los criterios de evaluación}
+\addcontentsline{toc}{subsection}{Anexo I. Correspondencia con los criterios de evaluación}
+
+\begin{center}\footnotesize
+\rotulo{Tabla 19.}{Ubicación de la evidencia para cada criterio de la rúbrica}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{6.2cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Criterio} & \textbf{Evidencia} \\
+\midrule
+C1 Introducción y contextualización & Apartado II y Tabla 1 \\
+C2 Problemática y objetivos & Apartado III y Tabla 2 \\
+C3 Tipo de aprendizaje & Apartado IV y Tabla 3 \\
+C4 Relación ML y KDD & Apartado V, Figura 1 y Tabla 4 \\
+C5 Notebook & Apartado VI, Tabla 5 y Figuras 2 a 4 \\
+C6 Comparación de enfoques & Apartado VII y Tablas 6 y 7 \\
+C7 Documentación del proceso & Apartado VIII y Tablas 8 a 10 \\
+C8 Conclusiones & Apartado IX \\
+C9 a C11 Aspectos formales & Portada, índice y formato del documento \\
+C12 Fuentes y referencias & Citas en el texto y apartado X \\
+C13 Anexos & Anexos A a I \\
+\bottomrule
+\end{tabularx}
+\fuente{Fuente: elaboración propia.}
+\end{center}
+
+\end{document}

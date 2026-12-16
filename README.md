@@ -20,15 +20,25 @@ Proyecto ABP del curso MCDI504 Machine Learning I (Magíster en Ciencia de Datos
 - `notebooks/`: notebooks de Jupyter (un archivo por sumativa).
 - `data/raw/`: datasets de trabajo. No se suben a GitHub (ver `.gitignore`).
 - `docs/`: apuntes, rúbricas y borradores de informes.
-  - `docs/informe_sumativoX/`: informe PDF de cada sumativa y sus archivos de edición. El PDF final revisado se deja en la misma carpeta, con el nombre definitivo del entregable (p. ej. `MCDI504_S1_1_GRUPO4.pdf`).
+  - `docs/informe_sumativoX/`: informe PDF de cada sumativa y sus archivos de edición. En la Sumativa 1, el notebook genera las carpetas `figuras/` y `tablas/` que usa el informe. El informe se escribe en `informe.tex` y de ahí se genera el PDF del entregable, con el nombre definitivo (p. ej. `MCDI504_S1_1_GRUPO4.pdf`), igual que en los repositorios de MCDI501 y MCDI503:
+
+    ```bash
+    cd docs/informe_sumativo1
+    xelatex informe.tex && xelatex informe.tex   # dos pasadas: la segunda arma el índice
+    cp informe.pdf MCDI504_S1_1_GRUPO4.pdf
+    ```
+
+    Requiere XeLaTeX (BasicTeX o MacTeX) y la fuente Arial instalada; si no está, el documento usa TeX Gyre Heros como respaldo. XeLaTeX incrusta las fuentes en el PDF, que es lo que exige el formato institucional.
 
 ## Dataset
-El grupo trabaja con la Encuesta Nacional de Salud (ENS) 2016-2017 del Ministerio de Salud de Chile, archivo `ENS_2016_2017_Mortalidad_hasta_2023.csv` (6.233 registros y 1.175 columnas). La variable de interés para la clasificación es `HTA` (hipertensión arterial).
+El grupo trabaja con la Encuesta Nacional de Salud (ENS) 2016-2017 del Ministerio de Salud de Chile, archivo `ENS_2016_2017_Mortalidad_hasta_2023.csv` (6.233 registros y 1.175 columnas). La variable objetivo de la clasificación es `HTA` (sospecha de hipertensión arterial).
 
-Como `data/raw/` no se sube a GitHub, cada integrante debe copiar el archivo en esa carpeta. Para verificar que todos usan la misma versión:
+Como `data/raw/` no se sube a GitHub, cada integrante debe descargar el archivo desde la carpeta compartida del grupo (enlace: [completar]) y copiarlo en esa carpeta. No debe subirse a GitHub: contiene datos de salud a nivel individual. Para verificar que todos usan la misma versión:
 
 - Tamaño: 13.213.641 bytes
 - SHA-256: `6dfe3d74db9af2c283cefaccf42749a412c1139a57de0230ea8402fb5508f236`
+
+El notebook comprueba esta huella y las dimensiones del archivo al cargarlo (sección 4.2).
 
 ## Reglas de entrega
 - Nombre del informe: `MCDI504_S1_1_GRUPO4.pdf` (sin tildes, ñ ni símbolos, máximo 20 caracteres). Notebook: `F1_Definicion.ipynb`.

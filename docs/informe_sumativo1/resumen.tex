@@ -1,0 +1,78 @@
+% Resumen del trabajo - Sumativa 1 (Fase 1) - MCDI504 Machine Learning I
+% Compilar con XeLaTeX o LuaLaTeX.
+% Documento de apoyo para el grupo. El entregable oficial es MCDI504_S1_1_GRUPO4 (DOCX/PDF).
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Arial}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{parskip}
+
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\titleformat{\section}{\normalsize\bfseries}{}{0pt}{}
+\setlist[itemize]{leftmargin=1.2em,topsep=2pt,itemsep=1pt,parsep=0pt}
+\pagestyle{empty}
+
+\begin{document}
+
+{\large\bfseries Resumen del trabajo\par}
+\vspace{2pt}
+{\small Detección de hipertensión arterial a partir de la ENS 2016-2017 con aprendizaje supervisado\\
+MCDI504 Machine Learning I\, $\cdot$\, Grupo 4\, $\cdot$\, Fase 1: definición y orientación de la situación\par}
+\vspace{4pt}
+\hrule
+\vspace{6pt}
+
+\section{El problema}
+Saber si una persona tiene hipertensión (HTA) normalmente exige medirle la presión arterial. La pregunta
+del proyecto es si se puede identificar a esas personas usando solo otras características ---edad, nivel
+educacional, índice de masa corporal, glucosa, exámenes de sangre, actividad física---, sin tomarles la
+presión. Serviría como tamizaje: detectar a quién conviene derivar a control médico.
+
+\section{Los datos}
+La Encuesta Nacional de Salud 2016-2017 del Ministerio de Salud: 6.233 personas y 1.175 variables, que
+reúnen entrevistas, mediciones físicas y exámenes de laboratorio. De ellas, 5.643 tienen registrada la
+condición de HTA, y un 37,8\,\% la presenta. Con el factor de expansión de la encuesta, la prevalencia
+del país es 27,6\,\%, idéntica a la cifra oficial, lo que confirma que la variable se está leyendo bien.
+
+\section{Qué se aplica}
+\textbf{Aprendizaje supervisado de clasificación binaria}: el modelo aprende de ejemplos donde ya
+conocemos la respuesta (quién tiene y quién no tiene HTA) para reconocerla después en casos nuevos. Es
+supervisado porque esa respuesta existe, y binaria porque el resultado es una categoría con dos valores,
+no un número. Todo el trabajo se organiza con la metodología \textbf{KDD}
+(\textit{Knowledge Discovery in Databases}), que ordena el recorrido desde los datos crudos hasta el
+conocimiento en cinco etapas.
+
+\section{Los pasos}
+\begin{enumerate}[leftmargin=1.5em,topsep=2pt,itemsep=2pt,parsep=0pt]
+\item \textbf{Selección} \textit{(hecha)}. Elegir la variable objetivo (HTA) y 11 variables candidatas.
+El punto clave: se excluyen las que ``delatan'' la respuesta ---la presión medida, el módulo de
+hipertensión---, porque reproducen la etiqueta en el 99\,\% de los casos. Si se dejaran, el modelo
+daría resultados altísimos pero falsos.
+\item \textbf{Preprocesamiento} \textit{(parcial)}. Conservar los 5.643 casos con respuesta conocida, y
+cuantificar los datos faltantes y los valores extremos. No se imputa ni se elimina nada todavía.
+\item \textbf{Transformación} \textit{(ensayada)}. Llevar las variables a una escala comparable, entre 0 y
+1, porque varios algoritmos se confunden si una variable va de 0 a 1 y otra de 0 a 1.200.
+\item \textbf{Modelamiento} \textit{(pendiente)}. Entrenar y comparar modelos de clasificación, partiendo
+por uno simple de interpretar.
+\item \textbf{Evaluación} \textit{(pendiente)}. Medir aciertos y errores con matriz de confusión,
+sensibilidad, precisión y curva ROC. La \textbf{sensibilidad} será la prioridad: en un tamizaje, no
+detectar a una persona enferma es peor error que derivar a control a una sana.
+\end{enumerate}
+
+\section{Qué se encontró}
+La edad es, por lejos, lo más asociado a la HTA: la mediana es de 39 años en quienes no la tienen y de 65
+en quienes sí, y la proporción sube de 2,5\,\% a los 15-29 años a 82,5\,\% desde los 75. Le sigue el nivel
+educacional. Pero \textbf{ninguna variable por sí sola separa a los dos grupos}, y ahí está la
+justificación del enfoque: tiene sentido un modelo que las combine, en vez de una regla simple. Se
+comprobó con una: clasificar por ``60 años o más'' dejaría fuera al 36,0\,\% de las personas con HTA.
+
+\section{Estado del proyecto}
+La Fase 1 no entrena modelos. Define el problema, explora los datos y justifica el enfoque que usarán las
+fases siguientes. Eso es lo entregado en la Sumativa 1: el informe, el notebook
+\texttt{F1\_Definicion.ipynb} ejecutado completo y el repositorio, donde cada figura y tabla se rastrea
+hasta el código que la generó.
+
+\end{document}

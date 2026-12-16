@@ -1,0 +1,13 @@
+variable,categoria,n,pct_hta
+Sexo,Hombre,2054,38.9
+Sexo,Mujer,3589,37.2
+Zona,Urbana,4757,36.8
+Zona,Rural,886,43.2
+NEDU1_MINSAL_1,Menos de 8 años,1374,65.4
+NEDU1_MINSAL_1,8 a 12 años,3007,32.3
+NEDU1_MINSAL_1,Más de 12 años,1212,19.8
+GPAQ,Bajo,2275,44.6
+GPAQ,Moderado,1252,38.2
+GPAQ,Alto,1916,29.5
+Sospecha_Depresion,No,4573,38.0
+Sospecha_Depresion,Sí,653,37.4
